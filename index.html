@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPL Clothing</title>
+    <style>
+        body {
+            background-color: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            padding: 20px;
+            background-color: #111;
+        }
+
+        nav button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            background-color: #222;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        nav button:hover {
+            background-color: #444;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        .product-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .product {
+            border: 1px solid white;
+            padding: 10px;
+            width: 200px;
+        }
+
+        .product img {
+            width: 100%;
+        }
+
+        button {
+            margin-top: 10px;
+        }
+
+        #cart-items {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SPL Clothing</h1>
+        <nav>
+            <button onclick="showPage('home')">Home</button>
+            <button onclick="showPage('products')">Products</button>
+            <button onclick="showPage('checkout')">Checkout</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Page -->
+        <div id="home">
+            <h2>Welcome to SPL Clothing</h2>
+            <p>Shop the latest streetwear trends in style.</p>
+            <button onclick="showPage('products')">Shop Now</button>
+        </div>
+
+        <!-- Products Page -->
+        <div id="products" style="display:none;">
+            <h2>Products</h2>
+            <div class="product-grid">
+                <div class="product">
+                    <img src="https://via.placeholder.com/200" alt="Black Hoodie">
+                    <h3>Black Hoodie</h3>
+                    <p>$50</p>
+                    <button onclick="addToCart('Black Hoodie', 50)">Add to Cart</button>
+                </div>
+                <div class="product">
+                    <img src="https://via.placeholder.com/200" alt="White Tee">
+                    <h3>White Tee</h3>
+                    <p>$25</p>
+                    <button onclick="addToCart('White Tee', 25)">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Page -->
+        <div id="checkout" style="display:none;">
+            <h2>Checkout</h2>
+            <div id="cart-items"></div>
+            <h3>Total: $<span id="total">0</span></h3>
+
+            <h3>Choose Payment Method</h3>
+            <button onclick="pay('paypal')">Pay with PayPal</button>
+            <button onclick="pay('stripe')">Pay with Stripe</button>
+            <button onclick="pay('cashapp')">Pay with CashApp</button>
+        </div>
+    </main>
+
+    <script>
+        let cart = [];
+
+        function showPage(page) {
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('products').style.display = 'none';
+            document.getElementById('checkout').style.display = 'none';
+            document.getElementById(page).style.display = 'block';
+            if(page === 'checkout') loadCart();
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            alert(`${name} added to cart!`);
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function loadCart() {
+            const savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = savedCart;
+
+            const cartItems = document.getElementById('cart-items');
+            cartItems.innerHTML = '';
+            let total = 0;
+            if(cart.length === 0) {
+                cartItems.innerHTML = '<p>Your cart is empty.</p>';
+            } else {
+                cart.forEach(item => {
+                    const div = document.createElement('div');
+                    div.textContent = `${item.name} - $${item.price}`;
+                    cartItems.appendChild(div);
+                    total += item.price;
+                });
+            }
+            document.getElementById('total').textContent = total;
+        }
+
+        function pay(method) {
+            if(cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+
+            switch(method) {
+                case 'paypal':
+                    alert('Redirecting to PayPal...');
+                    break;
+                case 'stripe':
+                    alert('Redirecting to Stripe...');
+                    break;
+                case 'cashapp':
+                    alert('Redirecting to CashApp...');
+                    break;
+            }
+            localStorage.removeItem('cart');
+            cart = [];
+            loadCart();
+        }
+
+        window.onload = () => {
+            const savedCart = JSON.parse(localStorage.getItem('cart')) || [];
+            if(savedCart.length) cart = savedCart;
+        }
+    </script>
+</body>
+</html>
